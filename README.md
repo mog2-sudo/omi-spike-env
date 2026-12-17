@@ -27,9 +27,13 @@ as a Dockerfile step, runs `verify.py`:
 - imports of all key modules
 - CPU smokes: torch matmul, silero-vad over silence, soundfile WAV
   roundtrip; ffmpeg presence
-- `pip check` must report **only** the one allowed conflict
-  (whisperx 3.3.1 requires ctranslate2<4.5.0; 4.6.3 is installed by
-  design, env-spec Phase 3b)
+- `pip check` must report **only** the allowed lines: the one
+  dependency conflict (whisperx 3.3.1 requires ctranslate2<4.5.0;
+  4.6.3 is installed by design, env-spec Phase 3b) and the exact line
+  `ninja 1.11.1.1 is not supported on this platform`, which is a
+  pre-existing artifact of the untouched base image (proven by the
+  base image's own pre-install `pip check` recorded on a real
+  instance, 2026-12-17; ninja is not touched by this image)
 
 If verification fails, the build fails and nothing is published.
 

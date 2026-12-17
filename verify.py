@@ -8,9 +8,16 @@ Fails (exit 1) unless ALL of the following hold:
 - small CPU smokes pass (torch matmul, silero-vad over silence,
   soundfile WAV roundtrip via libsndfile),
 - the ffmpeg binary exists,
-- `pip check` reports ONLY the single allowed conflict:
-  whisperx 3.3.1 requires ctranslate2<4.5.0 while 4.6.3 is installed
-  (the re-pin is deliberate, env-spec Phase 3b).
+- `pip check` reports ONLY the allowed lines:
+  * the single dependency conflict: whisperx 3.3.1 requires
+    ctranslate2<4.5.0 while 4.6.3 is installed (the re-pin is
+    deliberate, env-spec Phase 3b), and
+  * the exact line "ninja 1.11.1.1 is not supported on this platform",
+    a pre-existing artifact of the base image itself: the untouched
+    base image's own pre-install `pip check` (recorded on a real
+    instance, env-record/pip-check-pre.txt, 2026-12-17) contains this
+    line and nothing else. ninja is not installed or modified by this
+    image's install steps.
 """
 import importlib
 import importlib.metadata as md
@@ -98,7 +105,12 @@ out = subprocess.run([sys.executable, "-m", "pip", "check"],
 lines = [l.strip() for l in out.stdout.splitlines() if l.strip()]
 
 
+BASE_IMAGE_ARTIFACT = "ninja 1.11.1.1 is not supported on this platform"
+
+
 def allowed(line):
+    if line == BASE_IMAGE_ARTIFACT:
+        return True
     return ("whisperx" in line and "ctranslate2" in line
             and "4.5.0" in line and "4.6.3" in line)
 
@@ -106,5 +118,5 @@ def allowed(line):
 bad = [l for l in lines if not allowed(l)]
 if bad:
     fail(f"pip check unexpected lines: {bad}")
-print(f"pip check ok (allowed conflict lines: {len(lines) - len(bad)})")
+print(f"pip check ok (allowed lines only: {len(lines) - len(bad)})")
 print("VERIFY ALL OK")
