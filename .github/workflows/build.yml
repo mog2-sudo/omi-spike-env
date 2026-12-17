@@ -44,7 +44,8 @@ jobs:
           tags: ghcr.io/mog2-sudo/omi-spike-env:v1-20261217
 
       - name: Record digest
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           echo "image: ghcr.io/mog2-sudo/omi-spike-env:v1-20261217"
-          echo "digest: ${{ steps.build.outputs.digest }}"
-          echo "metadata: ${{ steps.build.outputs.metadata }}"
+          echo "digest: $IMAGE_DIGEST"
